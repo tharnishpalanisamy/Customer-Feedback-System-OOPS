@@ -1,0 +1,59 @@
+
+.Responded{
+    background-color: #86EFAC !important;
+    color: #14532D !important;
+}
+
+.Pending{
+    background-color: #FCD34D !important;
+    color: #92400E !important;
+}
+
+
+i.bi{
+    display: inline-block;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+i.bi:hover{
+    transform: scale(1.2);
+}
+
+.blocked{
+    cursor: not-allowed !important;
+}
+
+
+.modal-card{
+    border: none !important;
+    border-radius: 12px !important;
+    overflow: hidden; 
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    transition: 0.5s;
+    background: var(--surface) !important;
+}
+
+.modal-icon:hover{
+    transform: scale(1) !important;
+}
+
+.Health{
+    background-color: #86EFAC !important;
+    color: #14532D !important;
+}
+
+.Infrastructure{
+    background-color: #93C5FD !important;
+    color: #1E3A8A !important;
+}
+
+.Law{
+    background-color: #FCA5A5 !important;
+    color: #7F1D1D !important;
+}
+
+.Administration{
+    background-color: #C4B5FD !important;
+    color: #4C1D95 !important;
+}

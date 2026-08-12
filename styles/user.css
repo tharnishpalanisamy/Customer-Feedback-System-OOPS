@@ -1,0 +1,12 @@
+.hero{
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+}
+
+a{
+    cursor: pointer;
+}
+
+i.rating-star{
+    cursor: pointer;
+    transition: 0.3s;
+}
