@@ -6,9 +6,10 @@ export class User{
         this.id = id ; 
         this.name = name ; 
         this.role = role ;
-        this.feedback = new Feedback() 
+        this.feedback = new Feedback()  
+        this.data = data 
     } 
-
+    
     async fetchStatistics(){
         if(this.role == 'User') {
             let feedbacks = await this.feedback.fetchUserFeedbacks(this.id) 
@@ -60,7 +61,11 @@ export class User{
         }) 
     }
 
-
+    async fetchUserData() {
+        let data = await fetch(`${API}/users/${this.id}`) 
+        let user = await data.json() 
+        return user
+    }
 
     async calculateDistribution(){
     try{
@@ -169,6 +174,110 @@ export class User{
         
     }
 }
+
+    async fetchProfileStatistics(){
+        try{
+            let feedbacks = await this.feedback.fetchUserFeedbacks(this.id)
+            let rating = 0 
+            let pending = 0 
+            let responded = 0 
+    
+            feedbacks.forEach(feedback => {
+                rating += Number(feedback.rating)
+                if(feedback.status == 'Pending') {
+                    pending ++
+                }
+                else if(feedback.status == 'Responded') {
+                    responded ++
+                }
+            })
+    
+            document.querySelector('.totalFeedback').innerText = feedbacks.length 
+            document.querySelector('.averageRating').innerHTML = `${(rating /feedbacks.length).toFixed(1)} <i class="bi bi-star-fill text-warning"></i>` 
+            if(rating /feedbacks.length){
+                document.querySelector('.averageRating').innerHTML = `${(rating /feedbacks.length).toFixed(1)} <i class="bi bi-star-fill text-warning"></i>`
+            }
+            else{
+                document.querySelector('.averageRating').innerHTML = `0 <i class="bi bi-star-fill text-warning"></i>`
+            }
+            document.querySelector('.pending').innerText = pending 
+            document.querySelector('.responded').innerText = responded
+        }
+        catch(error){
+            console.log(error);
+        }
+    
+    }
+
+
+    async loadDetails(){
+    try{
+        let data = await this.fetchUserData(this.id)
+        document.querySelector('.userName').innerText = data.name 
+        document.querySelector('.role').innerText = data.role 
+        document.querySelector('.userRole').innerText = data.role 
+        document.querySelector('.fullName').innerText = data.name 
+        document.querySelector('.email').innerText = data.email 
+        document.querySelector('.phone').innerText = `${data.phone ? `+91 ${data.phone}` : 'NA'}`
+        let date = new Date(data.createdOn)
+        document.querySelector('.joinedDate').innerText = ` ${date.getDate()} ${date.toLocaleString('default', { month: 'long' })} ${date.getFullYear()}
+        `
+        document.querySelector('.userStatus').innerText = data.status 
+    }
+    catch(error){
+        console.log(error);
+    }
+
+    }
+
+    async editUser(newName , newEmail ,newPhone ){
+        if(!newName || !newEmail || !newPhone) {
+            toastr.warning("Values cannot be empty!")
+            return 
+        }
+
+        let nameRegex = /^[a-zA-Z ]{3,}$/ 
+        let emailRegex = /^[a-zA-Z0-9._]+@[a-zA-Z]+\.[a-zA-Z]{2,}$/  
+        let phoneRegex = /^\d{10}$/
+
+        if(!nameRegex.test(newName)){
+            toastr.warning('Name should only have letters and spaces') ; 
+            return false ; 
+        }
+        if(!emailRegex.test(newEmail)){
+            toastr.warning('email format is wrong') ; 
+            return false ; 
+        }
+        if(!phoneRegex.test(newPhone) ) {
+            toastr.warning('Phone number should be 10 digits ')
+            return false ; 
+        }
+
+        let emailsData = await fetch(`${API}/users?email=${newEmail}`) 
+        let duplicateEmail = await emailsData.json()  
+
+        if(duplicateEmail.length >= 1 && duplicateEmail[0].email != this.data.email) {
+            toastr.error("Email already exists") 
+            return false
+        }
+
+        await fetch(`${API}/users/${this.id}` , {
+            method:"PATCH" , 
+            headers : {
+                'Content-type' : 'application/json'
+            } , 
+            body: JSON.stringify({
+                name : newName , 
+                email : newEmail , 
+                phone : newPhone 
+            })
+
+        })
+        toastr.success('Profile updated successfully')
+        await this.loadDetails()
+
+        return true
+    }
 
 
 }

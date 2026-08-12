@@ -1,4 +1,7 @@
+
+
 import { API } from "./api.js";
+import { CurrentUser } from "./CurrentUser.js";
 
 
 //toaster
@@ -9,57 +12,28 @@ toastr.options = {
     timeOut: 3000
 };
 
-
 //getting the user 
 let user = JSON.parse(localStorage.getItem('user')) || ''
-let currentEmail = user.email 
 
 //loading the details 
+CurrentUser.loadDetails()
 
-async function loadDetails(){
-    try{
-        let userData = await fetch(`${API}/users/${user.id}`)
-        let currentUser = await userData.json()
-        document.querySelector('.userName').innerText = currentUser.name 
-        document.querySelector('.role').innerText = currentUser.role 
-        document.querySelector('.userRole').innerText = currentUser.role 
-        document.querySelector('.fullName').innerText = currentUser.name 
-        document.querySelector('.email').innerText = currentUser.email 
-        document.querySelector('.phone').innerText = `${currentUser.phone ? `+91 ${currentUser.phone}` : 'NA'}`
-        let date = new Date(currentUser.createdOn)
-        document.querySelector('.joinedDate').innerText = ` ${date.getDate()} ${date.toLocaleString('default', { month: 'long' })} ${date.getFullYear()}
-        `
-        document.querySelector('.userStatus').innerText = currentUser.status 
-    }
-    catch(error){
-        console.log(error);
-    }
-
-}
-
-loadDetails()
+//loading the statistics 
 
 
-
-
-
+//edit elements
+let editName = document.getElementById('editName') 
+let editEmail = document.getElementById('editEmail') 
+let editPhone = document.getElementById('editPhone') 
 //loading values in the modal 
-
 async function loadUserDetails(){
-    let editName = document.getElementById('editName') 
-    let editEmail = document.getElementById('editEmail') 
-    let editPhone = document.getElementById('editPhone') 
-
-    let userData = await fetch(`${API}/users/${user.id}`) 
-    let data = await userData.json() 
+    let data = await CurrentUser.fetchUserData() 
     editName.value = data.name 
     editEmail.value = data.email 
-    editPhone.value = data.phone
+    editPhone.value = data.phone 
 
 }
 loadUserDetails()
-
-
 
 //saving edit 
 let saveBtn = document.getElementById('saveBtn') 
@@ -69,63 +43,23 @@ saveBtn.addEventListener('click' , async function(){
         let newEmail = editEmail.value 
         let newPhone = editPhone.value 
 
-
-        if(!newName || !newEmail || !newPhone) {
-            toastr.warning("Values Cannot be Empty!")
-            return 
-        }
-
-        let nameRegex = /^[a-zA-Z ]{3,}$/ 
-        let emailRegex = /^[a-zA-Z0-9._]+@[a-zA-Z]+\.[a-zA-Z]{2,}$/  
-        let phoneRegex = /^\d{10}$/
-
-        if(!nameRegex.test(newName)){
-            toastr.warning('Name should only have letters and spaces') ; 
-            return false ; 
-        }
-        if(!emailRegex.test(newEmail)){
-            toastr.warning('email format is wrong') ; 
-            return false ; 
-        }
-        if(!phoneRegex.test(newPhone) ) {
-            toastr.warning('Phone number should be 10 digits ')
-            return ; 
-        }
-        let emailsData = await fetch(`${API}/users?email=${newEmail}`) 
-        let duplicateEmail = await emailsData.json()  
-
-        if(duplicateEmail.length >= 1 && duplicateEmail[0].email != currentEmail) {
-            toastr.error("Email already exists") 
-            return 
-        }
-
-        await fetch(`${API}/users/${user.id}` , {
-            method:"PATCH" , 
-            headers : {
-                'Content-type' : 'application/json'
-            } , 
-            body: JSON.stringify({
-                name : newName , 
-                email : newEmail , 
-                phone : newPhone 
-            })
-
-        })
-        toastr.success('profile updated successfully')
-        loadDetails()
+        let valid = await CurrentUser.editUser(newName , newEmail , newPhone)
+        
 
         //dismissing the modal 
+        if(valid) {
         let modalElement = document.getElementById('editUserModal') 
         let modal = bootstrap.Modal.getInstance(modalElement)
         modal.hide()
+        }
     }
     catch(error){
         console.log(error);
-        
     }
 })
 
 
+//logout 
 
 document.addEventListener('click' , function(event) {
     if(event.target.classList.contains('logoutBtn')) {

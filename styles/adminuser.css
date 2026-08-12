@@ -22,3 +22,28 @@ i.bi:hover{
     color: #1D4ED8 !important;
 }
 
+.page-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-title > i {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(13, 110, 253, 0.1);
+    color: #0d6efd;
+    border-radius: 12px;
+    font-size: 30px;
+}
+
+.page-title h3 {
+    font-size: 24px;
+}
+
+.page-title small {
+    font-size: 13px;
+}

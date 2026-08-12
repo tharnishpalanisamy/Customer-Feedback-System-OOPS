@@ -1,14 +1,24 @@
 {
   "users": [
     {
-      "name": "Tharnish Palanisamy",
+      "name": "Tharnish P",
       "email": "tharnishpalanisamy3@gmail.com",
       "password": "$2b$10$.2qdvQw0wDn6aTiXDvP9Puz4sn/37G4qAv9hzqg1w/OrEzsVNDr92",
       "role": "Admin",
       "createdOn": "2026-08-12T07:18:04.319Z",
-      "phone": "NA",
+      "phone": "9791330225",
       "status": "Active",
       "id": "rgXx_6cxAoI"
+    },
+    {
+      "name": "Tharnish Palanisamy",
+      "email": "tharnishpalanisamy31@gmail.com",
+      "password": "$2b$10$qSxQQCkmNpZzDDITl/c72ufg.DMvX9lvdLPyS0M1B7p61EY6AaOWS",
+      "role": "User",
+      "createdOn": "2026-08-12T10:54:38.866Z",
+      "phone": "9791330225",
+      "status": "Active",
+      "id": "otwueW0XkXQ"
     }
   ],
   "feedback": [
@@ -299,6 +309,21 @@
       "status": "Pending",
       "id": "5poAXXJu4h8",
       "updatedOn": "2026-08-12T08:50:28.153Z"
+    },
+    {
+      "userId": "otwueW0XkXQ",
+      "username": "Tharnish Palanisamy",
+      "email": "tharnishpalanisamy31@gmail.com",
+      "title": "check",
+      "department": "Administration",
+      "feedback": "f",
+      "rating": "4",
+      "createdOn": "2026-08-12T10:59:52.373Z",
+      "active": 1,
+      "response": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "respondedOn": "2026-08-12T12:32:15.531Z",
+      "status": "Responded",
+      "id": "i3HwY5Bk7bo"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

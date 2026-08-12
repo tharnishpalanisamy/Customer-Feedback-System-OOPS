@@ -1,6 +1,7 @@
 import { API } from "./api.js"; 
+import { Feedback } from './classes/Feedback.js';
 
-
+let feedback = new Feedback() 
 
 //toaster
 toastr.options = {
@@ -62,61 +63,14 @@ async function dynamicFiltering(){
 
 //displaying the feedbacks 
 
-//creatung feedback
-function createFeedback(feedbacks){
-    let table = document.querySelector('.table') 
-    let body = table.querySelector('tbody') 
-    body.innerHTML = "" 
-    if (feedbacks.length === 0) {
-        body.innerHTML = `
-            <tr>
-                <td colspan="10" class="text-center py-5 text-secondary">
-                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                    No feedback found.
-                </td>
-            </tr>
-        `;
-        return;
-    }
-    
-    feedbacks.forEach((feedback,index) =>{
-        let createdDate = new Date(feedback.createdOn) 
-        let n =  Number(feedback.rating)
-        
-        let stars = '' 
-        for(let i = 1 ; i<= n ; i++){
-            stars += '⭐'
-        }
-        
-        
-        body.innerHTML += `
-        <tr>
-            <td>${((currentPage - 1 ) * items ) + index+1}</td>
-            <td>${feedback.title}</td>
-            <td>${feedback.username}</td>
-            <td class = '${feedback.department}'>${feedback.department}</td>
-            <td>${stars}</td>
-            <td>${createdDate.getDate()}-${createdDate.getMonth()+1}-${createdDate.getFullYear()}</td>
-            <td class = '${feedback.status}'>${feedback.status}</td>
-            <td>
-                <i class="bi bi-eye-fill active viewBtn fs-5" title="View" data-id = ${feedback.id} data-bs-toggle="modal" data-bs-target="#viewFeedbackModal"></i>
+// //creatung feedback
 
-                <i class="bi bi-pencil-square fs-5 ms-3 ${feedback.status =='Pending' ?
-                     'text-success responseBtn' : 'blocked'}
-                 title="Respond"  data-id = ${feedback.id} 
-                 ${feedback.status =='Pending' ? ' data-bs-toggle="modal" data-bs-target="#respondModal"' : ''} ></i>
-            </td>
-        </tr>
-        `
-    })
-}
 
 //displaying function 
 
 async function displayFeedback(){
     try{
-        let feedbacksData = await fetch(`${API}/feedback`) 
-        let feedbacks = await feedbacksData.json()
+        let feedbacks = await feedback.fetchAllFeedbacks() 
         
         feedbacks.sort((a,b) => new Date(b.createdOn) - new Date(a.createdOn))
         filteredFeedbacks = feedbacks;
@@ -441,7 +395,7 @@ async function showPage(feedbacks){
     let start = (currentPage - 1 ) * items 
     let end = start + items
     let currentFeedbacks = feedbacks.slice(start , end) 
-    createFeedback(currentFeedbacks) 
+    feedback.createFeedback(currentFeedbacks , currentPage) 
     createPages(feedbacks)
 }
 
@@ -470,10 +424,3 @@ pagination.addEventListener('click' , async function(event){
     }
 })
 
-
-// async function init(){
-//     let feedbacksData = await fetch(`${API}/feedback`) 
-//     let feedbacks = await feedbacksData.json()
-//     await showPage(feedbacks)
-// }
-// init()

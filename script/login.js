@@ -61,8 +61,28 @@ loginBtn.addEventListener('click', async function () {
 
 
         let userData = await fetch(`${API}/users?email=${email.value}`);
-        let user = await userData.json();   
-        const isPasswordValid = await bcrypt.compare( password.value, user[0].password)  
+        let user = await userData.json();
+
+        if (user.length === 0) {
+            removeSpinner();
+
+            toastr.error('User not found! Please create an account');
+
+            emailError.innerHTML = 'User not found!';
+            email.classList.remove("is-valid");
+            password.classList.remove("is-valid");
+
+            email.classList.add("is-invalid");
+            password.classList.add("is-invalid");
+
+            return;
+        }
+
+        const isPasswordValid = await bcrypt.compare(
+            password.value,
+            user[0].password
+        );
+
         if (!isPasswordValid) {
             removeSpinner();
             toastr.error('Incorrect password');
